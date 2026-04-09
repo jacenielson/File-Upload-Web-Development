@@ -14,4 +14,24 @@ app.MapPost("/profilePicture", (IFormFile file) => {
     }
 }).DisableAntiforgery();
 
+app.MapGet("/pictures", () => {
+    string[] files = Directory.GetFiles("uploads/");
+    // map -> select
+    // filter -> where
+    // always end in .ToArray() or .ToList()
+    return files.Select(f => f.Replace("uploads/", "")).ToArray();
+});
+
+app.MapGet("/picture/{name}", (string name) => {
+    var filePath = File.OpenRead($"uploads/{name}");
+    var extension = name.Split(".")[^1]; //grabs last item
+    var mimeType = extension switch{
+        "svg" => "image/svg+xml",
+        "png" => "image/png",
+        "jpeg" => "image/jpeg",
+        _ => "",
+    };
+    return Results.File(filePath, mimeType);
+});
+
 app.Run();
